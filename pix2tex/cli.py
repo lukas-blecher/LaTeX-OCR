@@ -42,9 +42,10 @@ def minmax_size(img: Image, max_dimensions: Tuple[int, int] = None, min_dimensio
     """
     if max_dimensions is not None:
         ratios = [a/b for a, b in zip(img.size, max_dimensions)]
-        if any([r > 1 for r in ratios]):
-            size = np.array(img.size)//max(ratios)
-            img = img.resize(tuple(size.astype(int)), Image.BILINEAR)
+        scale = max(ratios)
+        if scale > 1:
+            size = tuple(max(1, int(dim/scale)) for dim in img.size)
+            img = img.resize(size, Image.BILINEAR)
     if min_dimensions is not None:
         # hypothesis: there is a dim in img smaller than min_dimensions, and return a proper dim >= min_dimensions
         padded_size = [max(img_dim, min_dim) for img_dim, min_dim in zip(img.size, min_dimensions)]
